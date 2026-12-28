@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Заказы</title>
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+   <!-- Navbar -->
+   <nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
+     <div class="container-fluid">
+       <a class="navbar-brand" href="clients.html">VibeCRM</a>
+       <div class="collapse navbar-collapse show">
+         <ul class="navbar-nav me-auto">
+           <li class="nav-item"><a class="nav-link" href="clients.html">Клиенты</a></li>
+           <li class="nav-item"><a class="nav-link active" href="orders.html">Заказы</a></li>
+           <li class="nav-item"><a class="nav-link" href="chart.html">График продаж</a></li>
+           <li class="nav-item"><a class="nav-link d-none" href="users.html" id="nav-users">Пользователи</a></li>
+         </ul>
+         <div class="d-flex align-items-center text-white">
+           <span id="current-user-info" class="me-3"></span>
+           <button id="btn-logout" class="btn btn-outline-light btn-sm">Выйти</button>
+         </div>
+       </div>
+     </div>
+   </nav>
+
+    <!-- Main Content -->
+    <div class="container mt-4">
+        <h2 class="mb-4">Заказы</h2>
+
+        <!-- Фильтр по клиенту -->
+        <div class="mb-4">
+            <label for="client-filter" class="form-label">Фильтр по клиенту:</label>
+            <select class="form-select w-auto" id="client-filter">
+                <option value="">Все клиенты</option>
+            </select>
+        </div>
+
+        <div class="d-flex justify-content-end mb-4">
+            <button data-bs-toggle="modal" data-bs-target="#modal-order" class="btn btn-primary">+ Добавить заказ</button>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>Название</th>
+                        <th>Клиент</th>
+                        <th>Сумма</th>
+                        <th class="text-center">Статус</th>
+                        <th>Дата</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="orders-table-body"></tbody>
+
+                <!-- Template для редактирования -->
+                <template id="order-edit-template">
+                    <tr data-order-id>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td class="text-center"><span class="status-badge"></span></td>
+                        <td></td>
+                        <td>
+                            <button class="btn btn-sm btn-primary edit-save-btn" title="Редактировать">
+                                📝
+                            </button>
+                            <button class="btn btn-sm btn-danger edit-delete-btn" title="Удалить">
+                                ❌
+                            </button>
+                        </td>
+                    </tr>
+                </template>
+            </table>
+        </div>
+
+    <!-- Modal Edit Order -->
+    <div class="modal fade" id="modal-edit-order" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Редактировать заказ</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+              <form id="form-edit-order">
+                  <input type="hidden" id="edit-order-id" name="id">
+                  <div class="mb-3">
+                      <label for="edit-order-title" class="form-label">Название</label>
+                      <input type="text" class="form-control" id="edit-order-title" name="title" required>
+                  </div>
+                  <div class="mb-3">
+                      <label for="edit-order-client-select" class="form-label">Клиент</label>
+                      <select class="form-select" id="edit-order-client-select" name="client_id" required></select>
+                  </div>
+                  <div class="mb-3">
+                      <label for="edit-order-amount" class="form-label">Сумма</label>
+                      <input type="number" class="form-control" id="edit-order-amount" name="amount" step="0.01" min="0" required>
+                  </div>
+                  <div class="mb-3">
+                      <label for="edit-order-status-select" class="form-label">Статус</label>
+                      <select class="form-select" id="edit-order-status-select" name="status">
+                          <option value="new">Новый</option>
+                          <option value="in_progress">В работе</option>
+                          <option value="completed">Завершен</option>
+                          <option value="cancelled">Отменен</option>
+                      </select>
+                  </div>
+              </form>
+          </div>
+          <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+              <button type="button" id="btn-cancel-edit" class="btn btn-secondary d-none">Отменить изменения</button>
+              <button type="submit" form="form-edit-order" class="btn btn-primary">Сохранить изменения</button>
+          </div>
+            </div>
+        </div>
+    </div>
+
+   <!-- Modal Add/Edit Order -->
+   <div class="modal fade" id="modal-order" tabindex="-1">
+     <div class="modal-dialog">
+       <div class="modal-content">
+         <div class="modal-header">
+           <h5 class="modal-title" id="modal-order-title">Добавить заказ</h5>
+           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+         </div>
+         <div class="modal-body">
+             <form id="form-order">
+                 <input type="hidden" id="order-id" name="id">
+                 <div class="mb-3">
+                     <label for="order-title" class="form-label">Название</label>
+                     <input type="text" class="form-control" id="order-title" name="title" required>
+                 </div>
+                 <div class="mb-3">
+                     <label for="order-client-select" class="form-label">Клиент</label>
+                     <select class="form-select" id="order-client-select" name="client_id" required></select>
+                 </div>
+                 <div class="mb-3">
+                     <label for="order-amount" class="form-label">Сумма</label>
+                     <input type="number" class="form-control" id="order-amount" name="amount" step="0.01" min="0" required>
+                 </div>
+                 <div class="mb-3">
+                     <label for="order-status-select" class="form-label">Статус</label>
+                     <select class="form-select" id="order-status-select" name="status">
+                         <option value="new">Новый</option>
+                         <option value="in_progress">В работе</option>
+                         <option value="completed">Завершен</option>
+                         <option value="cancelled">Отменен</option>
+                     </select>
+                 </div>
+             </form>
+         </div>
+         <div class="modal-footer">
+             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+             <button type="submit" form="form-order" class="btn btn-primary">Сохранить</button>
+         </div>
+            </div>
+        </div>
+    </div>
+
+   <!-- Scripts -->
+   <script src="js/bootstrap.bundle.min.js"></script>
+   <script src="js/api.js"></script>
+   <script src="js/auth.js"></script>
+   <script src="js/orders-api.js"></script>
+   <script src="js/orders-ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>График продаж</title>
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="clients.html">VibeCRM</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="clients.html">Клиенты</a></li>
+                    <li class="nav-item"><a class="nav-link" href="orders.html">Заказы</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="chart.html">График продаж</a></li>
+                    <li class="nav-item"><a class="nav-link d-none" href="users.html" id="nav-users">Пользователи</a></li>
+                </ul>
+                <div class="d-flex align-items-center">
+                    <span id="current-user-info" class="me-3 text-white"></span>
+                    <button id="btn-logout" class="btn btn-outline-light btn-sm">Выйти</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mt-4">
+        <h2>График продаж</h2>
+        
+        <div class="row">
+            <!-- График по дням -->
+            <div class="col-12 mb-4">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="mb-3">По дням</h5>
+                        
+                        <!-- Контейнер с фиксированной высотой для Chart.js -->
+                        <div style="max-height: 400px; overflow-y: auto;">
+                            <canvas id="sales-chart-day"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- График по неделям -->
+            <div class="col-12 mb-4">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="mb-3">По неделям</h5>
+                        
+                        <!-- Контейнер с фиксированной высотой для Chart.js -->
+                        <div style="max-height: 400px; overflow-y: auto;">
+                            <canvas id="sales-chart-week"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- График по месяцам -->
+            <div class="col-12 mb-4">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="mb-3">По месяцам</h5>
+                        
+                        <!-- Контейнер с фиксированной высотой для Chart.js -->
+                        <div style="max-height: 400px; overflow-y: auto;">
+                            <canvas id="sales-chart-month"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/bootstrap.bundle.min.js"></script>
+    <script src="js/chart.umd.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/chart.js"></script>
+</body>
+</html>

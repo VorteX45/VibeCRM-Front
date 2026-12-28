@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Клиенты</title>
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+   <!-- Navbar -->
+   <nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
+     <div class="container-fluid">
+       <a class="navbar-brand" href="clients.html">VibeCRM</a>
+       <div class="collapse navbar-collapse show">
+         <ul class="navbar-nav me-auto">
+           <li class="nav-item"><a class="nav-link active" href="clients.html">Клиенты</a></li>
+           <li class="nav-item"><a class="nav-link" href="orders.html">Заказы</a></li>
+           <li class="nav-item"><a class="nav-link" href="chart.html">График продаж</a></li>
+           <li class="nav-item"><a class="nav-link d-none" href="users.html" id="nav-users">Пользователи</a></li>
+         </ul>
+         <div class="d-flex align-items-center text-white">
+           <span id="current-user-info" class="me-3"></span>
+           <button id="btn-logout" class="btn btn-outline-light btn-sm">Выйти</button>
+         </div>
+       </div>
+     </div>
+   </nav>
+
+    <!-- Main Content -->
+    <div class="container mt-4">
+        <h2 class="mb-4">Клиенты</h2>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <p></p>
+            <button data-bs-toggle="modal" data-bs-target="#modal-client" class="btn btn-primary">+ Добавить клиента</button>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>Имя</th>
+                        <th>Телефон</th>
+                        <th>Email</th>
+                        <th>Компания</th>
+                        <th class="text-center">Статус</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="clients-table-body">
+                </tbody>
+                <!-- Template для редактирования -->
+                <template id="client-edit-template">
+                    <tr data-client-id></tr>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td class="text-center"><span class="status-badge"></span></td>
+                        <td></td>
+                            <button class="btn btn-sm btn-primary edit-save-btn" title="Редактировать">
+                                📝
+                            </button>
+                            <button class="btn btn-sm btn-danger edit-delete-btn" title="Удалить">
+                                ❌
+                            </button>
+                        </td>
+                    </tr>
+                </template>
+            </table>
+        </div>
+    </div>
+
+   <!-- Modal Add Client -->
+   <div class="modal fade" id="modal-client" tabindex="-1">
+     <div class="modal-dialog">
+       <div class="modal-content">
+         <div class="modal-header">
+           <h5 class="modal-title" id="modal-client-title">Добавить клиента</h5>
+           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+         </div>
+         <div class="modal-body">
+             <form id="form-client">
+                 <input type="hidden" id="client-id" name="id">
+                 <div class="mb-3">
+                     <label for="client-name" class="form-label">Имя</label>
+                     <input type="text" class="form-control" id="client-name" name="client-name" required>
+                 </div>
+                 <div class="mb-3">
+                     <label for="client-phone" class="form-label">Телефон</label>
+                     <input type="tel" class="form-control" id="client-phone" name="client-phone" required>
+                 </div>
+                 <div class="mb-3">
+                     <label for="client-email" class="form-label">Email</label>
+                     <input type="email" class="form-control" id="client-email" name="client-email" required>
+                 </div>
+                 <div class="mb-3">
+                     <label for="client-company" class="form-label">Компания</label>
+                     <input type="text" class="form-control" id="client-company" name="client-company">
+                 </div>
+                 <div class="mb-3 form-check">
+                     <input type="checkbox" class="form-check-input" id="client-active" name="client-active" checked>
+                     <label class="form-check-label" for="client-active">Активен</label>
+                 </div>
+             </form>
+         </div>
+         <div class="modal-footer">
+             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+             <button type="submit" form="form-client" class="btn btn-primary">Сохранить</button>
+         </div>
+     </div>
+    </div>
+
+
+   <!-- Scripts -->
+   <script src="js/bootstrap.bundle.min.js"></script>
+   <script src="js/api.js"></script>
+   <script src="js/auth.js"></script>
+   <script src="js/clients.js"></script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Авторизация</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <section id="login-section" class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-4">
+                <div class="card shadow">
+                    <div class="card-body p-4">
+                        <h2 class="text-center mb-4">VibeCRM</h2>
+
+                        <form id="login-form">
+                            <div class="mb-3">
+                                <label for="login-username" class="form-label">Логин</label>
+                                <input type="text" class="form-control" id="login-username" required autofocus>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="login-password" class="form-label">Пароль</label>
+                                <input type="password" class="form-control" id="login-password" required>
+                            </div>
+
+                            <div class="alert alert-danger d-none" id="login-error" role="alert"></div>
+
+                            <button type="submit" class="btn btn-primary w-100">Войти</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CRM Section (скрыта по умолчанию) -->
+    <section id="crm-section" class="container mt-5 d-none">
+        <div class="row">
+            <nav class="col-md-2 d-flex flex-column fixed-top" style="height: 100vh;">
+                <h6 class="py-2 text-white" style="background-color: #343a40;">VibeCRM</h6>
+                <hr>
+                <div class="flex-grow-1">
+                    <a href="clients.html" class="nav-link text-white mb-2">Клиенты</a>
+                    <a href="orders.html" class="nav-link text-white mb-2">Заказы</a>
+                    <a href="chart.html" class="nav-link text-white mb-2">Отчеты</a>
+                    <a href="users.html" class="nav-link text-white mb-2">Пользователи</a>
+                </div>
+                <div class="mt-auto p-3">
+                    <div class="d-flex flex-column gap-2">
+                        <span id="current-user-info" class="text-white small d-none"></span>
+                        <button id="btn-logout" class="btn btn-outline-light btn-sm d-none">Выйти</button>
+                    </div>
+                </div>
+            </nav>
+            <main class="col-md-10 ms-sm-auto px-4" style="padding-top: 92px;">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2">Дашборд</h1>
+                </div>
+                <div class="alert alert-info" role="alert">
+                    Добро пожаловать в VibeCRM!
+                </div>
+            </main>
+        </div>
+    </section>
+
+    <!-- Custom JS -->
+    <script src="js/bootstrap.bundle.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+
+    <script>
+        // Обработчик завершения авторизации - редирект на страницу клиентов
+        document.addEventListener('authComplete', function(e) {
+            window.location.href = 'clients.html';
+        });
+
+        // Инициализация при загрузке - проверяем токен и регистрируем обработчик authComplete
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginSection = document.getElementById('login-section');
+            const crmSection = document.getElementById('crm-section');
+            
+            // Проверяем, есть ли токен
+            if (localStorage.getItem('token')) {
+                if (loginSection) loginSection.classList.add('d-none');
+                if (crmSection) crmSection.classList.remove('d-none');
+                // Редирект через небольшую задержку, чтобы DOM успел обновиться
+                setTimeout(() => window.location.href = 'clients.html', 100);
+            }
+        });
+    </script>
+</body>
+</html>
