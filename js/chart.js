@@ -6,6 +6,31 @@ let salesChartInstanceWeek = null;
 let salesChartInstanceMonth = null;
 
 /**
+ * Получает ISO-ключ недели (YYYY-Www) для даты, как это делает бэкенд
+ */
+function getISOWeekKey(date) {
+    const d = new Date(date);
+    d.setHours(0, 0, 0, 0);
+    const dayNum = d.getDay() || 7; // Понедельник=1 ... Воскресенье=7
+    d.setDate(d.getDate() + 4 - dayNum); // Переходим к четвергу этой недели
+    const yearStart = new Date(d.getFullYear(), 0, 1);
+    const daysSinceJan1 = Math.round((d - yearStart) / (1000 * 60 * 60 * 24));
+    const week = Math.floor((daysSinceJan1 + dayNum - 1) / 7) + 1;
+    return `${d.getFullYear()}-W${String(week).padStart(2, '0')}`;
+}
+
+/**
+ * Получает первый день (понедельник) недели для даты
+ */
+function getWeekStart(date) {
+    const d = new Date(date);
+    d.setHours(0, 0, 0, 0);
+    const dayNum = d.getDay() || 7; // Понедельник=1 ... Воскресенье=7
+    d.setDate(d.getDate() - (dayNum - 1));
+    return d;
+}
+
+/**
  * Рендерит еженедельный график продаж (бар-график)
  */
 async function renderWeeklySalesChart() {
@@ -29,9 +54,26 @@ async function renderWeeklySalesChart() {
             return;
         }
         
-        // Подготовка массивов для Chart.js
-        const labels = response.map((item, index) => `Неделя ${index + 1}`);
-        const data = response.map(item => item.total_amount || 0);
+        // Подготовка массивов для Chart.js: последние 10 недель с нулями на пустые недели
+        const byWeek = {};
+        response.forEach(item => {
+            byWeek[item.week] = item.total_amount || 0;
+        });
+
+        const labels = [];
+        const data = [];
+        const today = new Date();
+        for (let i = 9; i >= 0; i--) {
+            const d = new Date(today);
+            d.setDate(d.getDate() - i * 7);
+            const weekKey = getISOWeekKey(d);
+            const weekStart = getWeekStart(d);
+            const weekEnd = new Date(weekStart);
+            weekEnd.setDate(weekEnd.getDate() + 6);
+            const fmt = (date) => date.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+            labels.push(`${fmt(weekStart)}–${fmt(weekEnd)}`);
+            data.push(byWeek[weekKey] || 0);
+        }
 
         // Если график уже существует — уничтожаем его перед созданием нового
         if (salesChartInstanceWeek) {
@@ -47,7 +89,7 @@ async function renderWeeklySalesChart() {
             data: {
                 labels: labels,
                 datasets: [{
-                    label: 'Продажи (₽)',
+                    label: 'Сумма завершенных заказов',
                     data: data,
                     backgroundColor: 'rgba(54, 162, 235, 0.6)',
                     borderColor: 'rgba(54, 162, 235, 1)',
@@ -111,9 +153,22 @@ async function renderDailySalesChart() {
             return;
         }
         
-        // Подготовка массивов для Chart.js
-        const labels = response.map(item => item.day);
-        const data = response.map(item => item.total_amount || 0);
+        // Подготовка массивов для Chart.js: последние 10 дней с нулями на пустые дни
+        const byDay = {};
+        response.forEach(item => {
+            byDay[item.day] = item.total_amount || 0;
+        });
+
+        const labels = [];
+        const data = [];
+        const today = new Date();
+        for (let i = 9; i >= 0; i--) {
+            const d = new Date(today);
+            d.setDate(d.getDate() - i);
+            const dayStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            labels.push(dayStr);
+            data.push(byDay[dayStr] || 0);
+        }
 
         // Если график уже существует — уничтожаем его перед созданием нового
         if (salesChartInstanceDay) {
@@ -129,7 +184,7 @@ async function renderDailySalesChart() {
             data: {
                 labels: labels,
                 datasets: [{
-                    label: 'Продажи (₽)',
+                    label: 'Сумма завершенных заказов',
                     data: data,
                     backgroundColor: 'rgba(255, 99, 132, 0.6)',
                     borderColor: 'rgba(255, 99, 132, 1)',
@@ -193,9 +248,22 @@ async function renderMonthlySalesChart() {
             return;
         }
         
-        // Подготовка массивов для Chart.js
-        const labels = response.map(item => item.month);
-        const data = response.map(item => item.total_amount || 0);
+        // Подготовка массивов для Chart.js: последние 10 месяцев с нулями на пустые месяцы
+        const byMonth = {};
+        response.forEach(item => {
+            byMonth[item.month] = item.total_amount || 0;
+        });
+
+        const labels = [];
+        const data = [];
+        const today = new Date();
+        for (let i = 9; i >= 0; i--) {
+            const d = new Date(today);
+            d.setMonth(d.getMonth() - i);
+            const monthKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+            labels.push(d.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' }));
+            data.push(byMonth[monthKey] || 0);
+        }
 
         // Если график уже существует — уничтожаем его перед созданием нового
         if (salesChartInstanceMonth) {
@@ -211,7 +279,7 @@ async function renderMonthlySalesChart() {
             data: {
                 labels: labels,
                 datasets: [{
-                    label: 'Продажи (₽)',
+                    label: 'Сумма завершенных заказов',
                     data: data,
                     backgroundColor: 'rgba(75, 192, 192, 0.6)',
                     borderColor: 'rgba(75, 192, 192, 1)',

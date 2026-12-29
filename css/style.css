@@ -1,1 +1,46 @@
+/* ============================================
+   Канбан-доска заказов: стили drag-and-drop,
+   высота колонок, пустые колонки
+   ============================================ */
 
+/* Карточки канбана: курсор перетаскивания и плавные анимации */
+.kanban-card {
+    cursor: grab;
+    user-select: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.kanban-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.kanban-card:active {
+    cursor: grabbing;
+}
+
+/* Карточка во время перетаскивания */
+.kanban-card-dragging {
+    opacity: 0.4;
+    transform: scale(0.98);
+}
+
+/* Ограничение высоты колонок с внутренней вертикальной прокруткой,
+   чтобы шапка страницы оставалась на месте */
+.kanban-column-body {
+    overflow-y: auto;
+    max-height: calc(100vh - 220px);
+}
+
+/* Подсветка целевой колонки при перетаскивании */
+.kanban-column-drag-over {
+    border: 2px dashed var(--bs-primary);
+    background-color: rgba(0, 91, 154, 0.05);
+}
+
+/* Пустая колонка: стильное отображение "Нет заказов" */
+.kanban-empty {
+    color: #adb5bd;
+    font-style: italic;
+    padding: 1rem 0;
+}
