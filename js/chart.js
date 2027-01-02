@@ -319,6 +319,75 @@ async function renderMonthlySalesChart() {
     }
 }
 
+/**
+ * Рендерит KPI-карточки с данными из /api/v1/stats/kpi
+ */
+async function renderKpiCards() {
+    try {
+        // Получаем apiRequest из глобальной области видимости
+        const apiRequest = window.apiRequest;
+
+        const response = await apiRequest('/api/v1/stats/kpi', 'GET');
+        if (!response) {
+            return;
+        }
+
+        // Выручка
+        const revenueEl = document.getElementById('kpi-revenue');
+        if (revenueEl && response.total_revenue != null) {
+            revenueEl.textContent = response.total_revenue.toLocaleString('ru-RU') + ' ₽';
+        }
+
+        // Дельта выручки (бейдж)
+        const deltaEl = document.getElementById('kpi-revenue-delta');
+        if (deltaEl && response.revenue_growth_pct != null) {
+            deltaEl.classList.remove('d-none', 'text-success', 'text-danger');
+            if (response.revenue_growth_pct >= 0) {
+                deltaEl.classList.add('text-success');
+                deltaEl.textContent = `+${response.revenue_growth_pct}% к прошлому`;
+            } else {
+                deltaEl.classList.add('text-danger');
+                deltaEl.textContent = `${response.revenue_growth_pct}% к прошлому`;
+            }
+        }
+
+        // Закрытые заказы
+        const ordersEl = document.getElementById('kpi-orders');
+        if (ordersEl && response.closed_orders_count != null) {
+            ordersEl.textContent = response.closed_orders_count;
+        }
+
+        // Средний чек
+        const avgCheckEl = document.getElementById('kpi-avg-check');
+        if (avgCheckEl && response.avg_check != null) {
+            avgCheckEl.textContent = response.avg_check.toLocaleString('ru-RU') + ' ₽';
+        }
+
+        // Конверсия воронки
+        const conversionEl = document.getElementById('kpi-conversion');
+        if (conversionEl && response.funnel_conversion_pct != null) {
+            conversionEl.textContent = response.funnel_conversion_pct + '%';
+        }
+
+        // Новые клиенты
+        const clientsEl = document.getElementById('kpi-clients');
+        if (clientsEl && response.new_clients_count != null) {
+            clientsEl.textContent = response.new_clients_count;
+        }
+    } catch (error) {
+        console.error('Ошибка загрузки KPI карточек:', error);
+
+        // Показываем заглушку при ошибке, как для графиков
+        ['kpi-revenue', 'kpi-orders', 'kpi-avg-check', 'kpi-conversion', 'kpi-clients']
+            .forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.textContent = 'Не удалось загрузить данные';
+                }
+            });
+    }
+}
+
 // Инициализация графиков при загрузке страницы
 document.addEventListener('DOMContentLoaded', async function() {
     // Если canvas для любого графика уже существует (возможно, страница была перезагружена)
@@ -328,7 +397,8 @@ document.addEventListener('DOMContentLoaded', async function() {
         return;
     }
 
-    // Рендерим графики сразу при загрузке
+    // Рендерим KPI карточки и графики сразу при загрузке
+    await renderKpiCards();
     await renderDailySalesChart();
     await renderMonthlySalesChart();
     await renderWeeklySalesChart();

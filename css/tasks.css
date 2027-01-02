@@ -1,0 +1,44 @@
+/* ============================================
+   Задачи: анимации быстрого выполнения
+   (зачеркивание текста, плавное смещение
+   строки при выполнении)
+   ============================================ */
+
+/* Заголовок задачи: зачеркивание через scaleX псевдоэлемента */
+.task-title {
+    position: relative;
+    display: inline-block;
+    transition: color 0.3s ease;
+}
+
+.task-title::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 100%;
+    height: 2px;
+    background-color: currentColor;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.3s ease;
+}
+
+/* Задача выполнена: зачеркивание + приглушенный цвет */
+.task-done .task-title {
+    color: var(--bs-secondary);
+}
+
+.task-done .task-title::after {
+    transform: scaleX(1);
+}
+
+/* Плавное смещение и затухание всей строки задачи */
+.list-group-item {
+    transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.list-group-item.task-done {
+    transform: translateX(8px);
+    opacity: 0.75;
+}

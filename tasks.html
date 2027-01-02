@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задачи</title>
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+    <link href="css/tasks.css" rel="stylesheet">
+</head>
+<body>
+   <!-- Navbar -->
+   <nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
+     <div class="container-fluid">
+       <a class="navbar-brand" href="clients.html">VibeCRM</a>
+       <div class="collapse navbar-collapse show">
+         <ul class="navbar-nav me-auto">
+           <li class="nav-item"><a class="nav-link active" href="tasks.html">Задачи</a></li>
+           <li class="nav-item"><a class="nav-link" href="orders.html">Заказы</a></li>
+           <li class="nav-item"><a class="nav-link" href="clients.html">Клиенты</a></li>
+           <li class="nav-item"><a class="nav-link" href="chart.html">Аналитика</a></li>
+           <li class="nav-item"><a class="nav-link d-none" href="users.html" id="nav-users">Пользователи</a></li>
+         </ul>
+         <div class="d-flex align-items-center text-white">
+           <span id="current-user-info" class="me-3"></span>
+           <button id="btn-logout" class="btn btn-outline-light btn-sm">Выйти</button>
+         </div>
+       </div>
+     </div>
+   </nav>
+
+    <!-- Main Content -->
+    <div class="container mt-4">
+        <h2 class="mb-3">Задачи и напоминания</h2>
+
+        <!-- Панель фильтров: быстрые вкладки + тип + приоритет -->
+        <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+            <div class="btn-group" role="group" aria-label="Быстрые фильтры" id="task-filter-pills">
+                <button type="button" class="btn btn-outline-primary filter-pill active" data-filter="all">Все</button>
+                <button type="button" class="btn btn-outline-primary filter-pill" data-filter="today">На сегодня <span class="badge bg-secondary ms-1" id="badge-today">0</span></button>
+                <button type="button" class="btn btn-outline-primary filter-pill" data-filter="overdue">Просроченные <span class="badge bg-danger ms-1" id="badge-overdue">0</span></button>
+                <button type="button" class="btn btn-outline-primary filter-pill" data-filter="upcoming">Предстоящие</button>
+                <button type="button" class="btn btn-outline-primary filter-pill" data-filter="completed">Выполненные</button>
+            </div>
+            <div class="me-2">
+                <label for="task-type-filter" class="form-label me-1">Тип:</label>
+                <select class="form-select" id="task-type-filter" style="width: 160px;">
+                    <option value="">Все</option>
+                    <option value="call">Звонок</option>
+                    <option value="meeting">Встреча</option>
+                    <option value="email">Письмо</option>
+                    <option value="task">Дело</option>
+                </select>
+            </div>
+            <div class="me-2">
+                <label for="task-priority-filter" class="form-label me-1">Приоритет:</label>
+                <select class="form-select" id="task-priority-filter" style="width: 160px;">
+                    <option value="">Все</option>
+                    <option value="high">Срочно</option>
+                    <option value="medium">Нормально</option>
+                    <option value="low">Низкий</option>
+                </select>
+            </div>
+            <button id="btn-new-task" class="btn btn-primary ms-auto">+ Новая задача</button>
+        </div>
+
+        <!-- Список задач (Bootstrap list-group) -->
+        <div id="tasks-list-wrap">
+            <ul class="list-group" id="tasks-list"></ul>
+        </div>
+
+        <!-- Toast-контейнер для уведомлений -->
+        <div id="tasks-toast-container" class="toast-container position-fixed bottom-0 end-0 p-3"></div>
+    </div>
+
+   <!-- Modal Create/Edit Task -->
+   <div class="modal fade" id="modal-task" tabindex="-1">
+     <div class="modal-dialog">
+       <div class="modal-content">
+         <div class="modal-header">
+           <h5 class="modal-title" id="modal-task-title">Новая задача</h5>
+           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+         </div>
+         <div class="modal-body">
+             <form id="form-task">
+                 <input type="hidden" id="task-id" name="id">
+                 <div class="mb-3">
+                     <label for="task-title" class="form-label">Название</label>
+                     <input type="text" class="form-control" id="task-title" name="title" required maxlength="200">
+                 </div>
+                 <div class="row">
+                     <div class="col-md-6 mb-3">
+                         <label for="task-type" class="form-label">Тип</label>
+                         <select class="form-select" id="task-type" name="type">
+                             <option value="call">Звонок</option>
+                             <option value="meeting">Встреча</option>
+                             <option value="email">Письмо</option>
+                             <option value="task" selected>Дело</option>
+                         </select>
+                     </div>
+                     <div class="col-md-6 mb-3">
+                         <label for="task-priority" class="form-label">Приоритет</label>
+                         <select class="form-select" id="task-priority" name="priority">
+                             <option value="high">Срочно</option>
+                             <option value="medium" selected>Нормально</option>
+                             <option value="low">Низкий</option>
+                         </select>
+                     </div>
+                 </div>
+                 <div class="mb-3">
+                     <label for="task-due-date" class="form-label">Дата дедлайна</label>
+                     <input type="datetime-local" class="form-control" id="task-due-date" name="due_date" required>
+                 </div>
+                 <div class="row">
+                     <div class="col-md-6 mb-3">
+                         <label for="task-client-select" class="form-label">Клиент</label>
+                         <select class="form-select" id="task-client-select" name="client_id">
+                             <option value="">Без клиента</option>
+                         </select>
+                     </div>
+                     <div class="col-md-6 mb-3">
+                         <label for="task-order-select" class="form-label">Заказ</label>
+                         <select class="form-select" id="task-order-select" name="order_id">
+                             <option value="">Без заказа</option>
+                         </select>
+                     </div>
+                 </div>
+                 <div class="mb-3">
+                     <label for="task-description" class="form-label">Описание</label>
+                     <textarea class="form-control" id="task-description" name="description" rows="3"></textarea>
+                 </div>
+             </form>
+         </div>
+         <div class="modal-footer">
+             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+             <button type="submit" form="form-task" class="btn btn-primary" id="btn-save-task">Сохранить</button>
+         </div>
+            </div>
+        </div>
+    </div>
+
+   <!-- Scripts -->
+   <script src="js/bootstrap.bundle.min.js"></script>
+   <script src="js/api.js"></script>
+   <script src="js/auth.js"></script>
+   <script src="js/tasks-api.js"></script>
+   <script src="js/tasks-ui.js"></script>
+</body>
+</html>

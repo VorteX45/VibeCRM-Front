@@ -180,6 +180,9 @@ async function submitResetPassword() {
         }
         form.reset();
 
+        // Перезагружаем таблицу, чтобы обновить дату изменения
+        const searchInput = document.getElementById('user-search');
+        loadUsers(searchInput ? searchInput.value.trim() : '');
         showToast('Пароль успешно сброшен');
     } catch (error) {
         console.error('Ошибка сброса пароля:', error);

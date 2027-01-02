@@ -16,9 +16,10 @@
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav me-auto">
-                    <li class="nav-item"><a class="nav-link" href="clients.html">Клиенты</a></li>
+                    <li class="nav-item"><a class="nav-link" href="tasks.html">Задачи</a></li>
                     <li class="nav-item"><a class="nav-link" href="orders.html">Заказы</a></li>
-                    <li class="nav-item"><a class="nav-link active" href="chart.html">График продаж</a></li>
+                    <li class="nav-item"><a class="nav-link" href="clients.html">Клиенты</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="chart.html">Аналитика</a></li>
                     <li class="nav-item"><a class="nav-link d-none" href="users.html" id="nav-users">Пользователи</a></li>
                 </ul>
                 <div class="d-flex align-items-center">
@@ -31,14 +32,57 @@
 
     <!-- Main Content -->
     <div class="container mt-4">
-        <h2>График продаж</h2>
-        
+        <!-- KPI карточки -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-4">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h6 class="text-muted mb-1">Выручка</h6>
+                        <h4 id="kpi-revenue">—</h4>
+                        <span id="kpi-revenue-delta" class="badge d-none"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h6 class="text-muted mb-1">Закрытые заказы</h6>
+                        <h4 id="kpi-orders">—</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h6 class="text-muted mb-1">Средний чек</h6>
+                        <h4 id="kpi-avg-check">—</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h6 class="text-muted mb-1">Конверсия воронки</h6>
+                        <h4 id="kpi-conversion">—</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h6 class="text-muted mb-1">Новые клиенты</h6>
+                        <h4 id="kpi-clients">—</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="row">
             <!-- График по дням -->
             <div class="col-12 mb-4">
                 <div class="card shadow-sm">
                     <div class="card-body">
-                        <h5 class="mb-3">По дням</h5>
+                        <h5 class="mb-3">Продажи по дням</h5>
                         
                         <!-- Контейнер с фиксированной высотой для Chart.js -->
                         <div style="max-height: 400px; overflow-y: auto;">
@@ -52,7 +96,7 @@
             <div class="col-12 mb-4">
                 <div class="card shadow-sm">
                     <div class="card-body">
-                        <h5 class="mb-3">По неделям</h5>
+                        <h5 class="mb-3">Продажи по неделям</h5>
                         
                         <!-- Контейнер с фиксированной высотой для Chart.js -->
                         <div style="max-height: 400px; overflow-y: auto;">
@@ -66,7 +110,7 @@
             <div class="col-12 mb-4">
                 <div class="card shadow-sm">
                     <div class="card-body">
-                        <h5 class="mb-3">По месяцам</h5>
+                        <h5 class="mb-3">Продажи по месяцам</h5>
                         
                         <!-- Контейнер с фиксированной высотой для Chart.js -->
                         <div style="max-height: 400px; overflow-y: auto;">

@@ -48,6 +48,17 @@ async function apiRequest(endpoint, method = "GET", body = null) {
             throw new Error(data?.detail || "Unauthorized");
         }
 
+        if (response.status === 403) {
+            localStorage.removeItem("token");
+            localStorage.removeItem("role");
+            localStorage.removeItem("username");
+            
+            // Перенаправление на страницу входа
+            window.location.href = 'index.html';
+            
+            throw new Error(data?.detail || "Доступ запрещён");
+        }
+
         if (!response.ok) {
             let errorMessage;
             if (data && typeof data === 'object' && 'detail' in data) {
